@@ -95,7 +95,7 @@ async function main() {
 
   // Row format (keep in sync with the website scripts):
   // [id, name, url, image, price, size, shape, color, treatment, material, priceA, priceB, priceC, minQty, stone]
-  const byCat = {};
+  const byCat = {}, seenByCat = {};
   for (const p of products) {
     const cf = {};
     for (const f of p.custom_fields || []) cf[f.name] = f.value;
@@ -121,8 +121,11 @@ async function main() {
       minQty,
       stone
     ];
-    for (const cid of p.categories || []) {
+    for (const cid of new Set(p.categories || [])) {
       if (!catPath[cid]) continue;
+      const seen = seenByCat[cid] || (seenByCat[cid] = new Set());
+      if (seen.has(p.id)) continue;
+      seen.add(p.id);
       (byCat[cid] = byCat[cid] || []).push(row);
     }
   }
